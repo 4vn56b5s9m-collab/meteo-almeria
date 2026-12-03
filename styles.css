@@ -102,3 +102,34 @@ aside { padding: 10px; }
   box-shadow: 0 3px 12px #102a4350;
 }
 footer { padding-bottom: 65px; }
+
+/* Readable weekly values and hourly detail */
+.farm td, .farm tbody th { padding-block: 4px; font-size: .96rem; }
+.weather-icon { font-size: 1.65rem; }
+.wind-value { display: inline-flex; gap: .28rem; align-items: center; }
+.wind-arrow { display: inline-block; font-size: 1.6rem; font-weight: 800; line-height: .8; }
+.day-button {
+  background: transparent; color: inherit; border: 0; border-radius: 4px;
+  min-height: 36px; width: 100%; padding: 3px 1px; font-weight: 700;
+  text-decoration: underline; text-underline-offset: .18em;
+}
+.day-button:focus-visible { outline-offset: -2px; }
+#hourly {
+  width: min(940px, calc(100% - 24px)); max-height: min(84dvh, 680px);
+  padding: 0; border: 0; border-radius: 12px; color: inherit;
+  box-shadow: 0 12px 44px #102a4355;
+}
+#hourly[open] { display: flex; flex-direction: column; }
+#hourly::backdrop { background: #102a4390; }
+.hourly-header {
+  display: flex; align-items: center; justify-content: space-between;
+  flex: none; gap: 12px; padding: 8px 14px; color: white; background: #12485a;
+}
+#hourly[data-farm="nijar"] .hourly-header { background: #405422; }
+.hourly-scroll { position: relative; overflow: auto; }
+.hourly-scroll table { min-width: 555px; font-size: .97rem; }
+.hourly-scroll th:first-child { width: 65px; }
+.hourly-scroll th, .hourly-scroll td { padding-block: 8px; }
+.hourly-scroll thead { position: sticky; top: 0; z-index: 1; }
+.sunny-hour { background: #fff0be; font-weight: 700; }
+.hourly-note { padding: 9px 14px; font-size: .82rem; color: #40596e; }

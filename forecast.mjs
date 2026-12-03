@@ -9,7 +9,13 @@ const dailyFields = [
   'wind_direction_10m_dominant', 'wind_speed_10m_max', 'wind_gusts_10m_max',
   'rain_sum', 'showers_sum', 'precipitation_probability_max',
 ];
-const hourlyFields = ['relative_humidity_2m', 'cloud_cover'];
+const hourlyMetrics = {
+  humidity: 'relative_humidity_2m', clouds: 'cloud_cover', code: 'weather_code',
+  temperature: 'temperature_2m', daylight: 'is_day', sunshine: 'sunshine_duration',
+  direction: 'wind_direction_10m', wind: 'wind_speed_10m', gust: 'wind_gusts_10m',
+  precipitation: 'precipitation', probability: 'precipitation_probability',
+};
+const hourlyFields = Object.values(hourlyMetrics);
 
 export async function fetchForecast(farm) {
   const params = new URLSearchParams({
@@ -34,19 +40,23 @@ export function parseForecast({ daily, hourly }) {
       !hourlyFields.every(field => hourly[field]?.length === hourly.time.length)) {
     throw new Error('Previsión incompleta');
   }
-  const byDay = new Map(daily.time.map(date => [date, { humidity: [], clouds: [] }]));
+  const byDay = new Map(daily.time.map(date => [date, []]));
   hourly.time.forEach((time, index) => {
-    const day = byDay.get(time.slice(0, 10));
-    if (!day) return;
-    if (Number.isFinite(hourly.relative_humidity_2m[index])) day.humidity.push(hourly.relative_humidity_2m[index]);
-    if (Number.isFinite(hourly.cloud_cover[index])) day.clouds.push(hourly.cloud_cover[index]);
+    const hours = byDay.get(time.slice(0, 10));
+    if (!hours) return;
+    const values = Object.fromEntries(Object.entries(hourlyMetrics).map(([name, field]) =>
+      [name, hourly[field][index]]
+    ));
+    hours.push({ time, ...values });
   });
   return daily.time.map((date, index) => ({
     date, code: daily.weather_code[index],
     max: daily.temperature_2m_max[index], min: daily.temperature_2m_min[index],
     direction: daily.wind_direction_10m_dominant[index],
     wind: daily.wind_speed_10m_max[index], gust: daily.wind_gusts_10m_max[index],
-    humidity: mean(byDay.get(date).humidity), clouds: mean(byDay.get(date).clouds),
+    humidity: mean(byDay.get(date).map(hour => hour.humidity).filter(Number.isFinite)),
+    clouds: mean(byDay.get(date).map(hour => hour.clouds).filter(Number.isFinite)),
+    hours: byDay.get(date),
     rain: [daily.rain_sum[index], daily.showers_sum[index]].every(Number.isFinite)
       ? daily.rain_sum[index] + daily.showers_sum[index] : null,
     probability: daily.precipitation_probability_max[index],
@@ -66,7 +76,10 @@ export function direction(degrees) {
     ? ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(degrees / 45) % 8] : '—';
 }
 
-export function weather(code) {
+export function weather(code, daylight = 1) {
+  if (daylight === 0 && [0, 1, 2].includes(code)) {
+    return ['🌙', code === 2 ? 'Noche parcialmente nubosa' : 'Noche despejada'];
+  }
   const types = [
     [[0], '☀️', 'Despejado'], [[1, 2], '⛅', 'Parcialmente nuboso'], [[3], '☁️', 'Cubierto'],
     [[45, 48], '🌫️', 'Niebla'], [[51, 53, 55, 56, 57], '🌦️', 'Llovizna'],

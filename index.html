@@ -8,8 +8,8 @@
 <link rel="manifest" href="./manifest.webmanifest?v=launcher-1">
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=tablet-1">
-<script type="module" src="./app.mjs?v=launcher-1"></script>
+<link rel="stylesheet" href="./styles.css?v=horas-1">
+<script type="module" src="./app.mjs?v=horas-1"></script>
 </head>
 <body>
 <main class="layout">
@@ -21,6 +21,24 @@
 </main>
 <button id="refresh" type="button">Actualizar</button>
 <footer><span id="status" role="status">Consultando previsión…</span><a href="https://open-meteo.com/">Datos meteorológicos de Open-Meteo</a></footer>
+<dialog id="hourly" aria-labelledby="hourly-title">
+  <header class="hourly-header">
+    <h2 id="hourly-title"></h2>
+    <form method="dialog"><button type="submit" autofocus>Cerrar</button></form>
+  </header>
+  <div class="hourly-scroll">
+    <table aria-label="Previsión por horas">
+      <thead><tr>
+        <th scope="col">Hora</th><th scope="col">Cielo</th><th scope="col">Sol <small>min</small></th>
+        <th scope="col">Temp. <small>°C</small></th><th scope="col">Viento <small>km/h</small></th>
+        <th scope="col">Racha <small>km/h</small></th><th scope="col">Nubes <small>%</small></th>
+        <th scope="col">Precip. <small>mm / %</small></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="hourly-note">Hora peninsular. Los minutos de sol y la precipitación corresponden a la hora anterior a la indicada.</p>
+</dialog>
 <noscript>Activa JavaScript para consultar la previsión.</noscript>
 </body>
 </html>

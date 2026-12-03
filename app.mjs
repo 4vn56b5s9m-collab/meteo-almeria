@@ -1,4 +1,4 @@
-import { farms, fetchForecast, dayAlerts, direction, weather, formatNumber, thresholds } from './forecast.mjs?v=launcher-1';
+import { farms, fetchForecast, dayAlerts, direction, weather, formatNumber, thresholds } from './forecast.mjs?v=horas-1';
 
 const refresh = document.querySelector('#refresh');
 const toggle = document.createElement('button');
@@ -11,6 +11,7 @@ const alerts = document.querySelector('#alerts');
 const alertList = document.querySelector('#alert-list');
 const farmList = document.querySelector('#farms');
 const status = document.querySelector('#status');
+const hourlyDialog = document.querySelector('#hourly');
 const dateFormat = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 const timeFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'Europe/Madrid' });
 const labelDate = date => dateFormat.format(new Date(date + 'T12:00:00Z'));
@@ -32,17 +33,55 @@ const panels = farms.map(farm => {
       </table>
     </div>`;
   if (farm.id === 'mateo') section.querySelector('.farm-header-actions').append(toggle);
+  const panel = { farm, section, days: null, failed: false };
+  section.querySelector('thead').addEventListener('click', event => {
+    const dateButton = event.target.closest('button[data-day]');
+    if (dateButton) openHourly(panel, panel.days[Number(dateButton.dataset.day)]);
+  });
   farmList.append(section);
-  return { farm, section, days: null, failed: false };
+  return panel;
 });
 
+function weatherIcon(code, daylight) {
+  const [icon, description] = weather(code, daylight);
+  return `<span class="weather-icon" role="img" aria-label="${description}" title="${description}">${icon}</span>`;
+}
+
+function windValue(degrees, speed) {
+  if (!Number.isFinite(degrees)) return formatNumber(speed);
+  const from = `Viento del ${direction(degrees)} (${formatNumber(degrees)}°)`;
+  return `<span class="wind-value"><span class="wind-arrow" role="img" aria-label="${from}"
+    title="${from}" style="rotate:${degrees + 180}deg">↑</span><strong>${formatNumber(speed)}</strong></span>`;
+}
+
+function openHourly({ farm }, day) {
+  hourlyDialog.dataset.farm = farm.id;
+  hourlyDialog.querySelector('h2').textContent = `${farm.name} · ${labelDate(day.date)}`;
+  hourlyDialog.querySelector('tbody').innerHTML = day.hours.map(hour => {
+    const sunshine = Number.isFinite(hour.sunshine) ? hour.sunshine / 60 : null;
+    return `<tr>
+      <th scope="row">${hour.time.slice(11, 16)}</th>
+      <td>${weatherIcon(hour.code, hour.daylight)}</td>
+      <td class="${sunshine >= 15 ? 'sunny-hour' : ''}">${formatNumber(sunshine)}</td>
+      <td>${formatNumber(hour.temperature)}</td>
+      <td>${windValue(hour.direction, hour.wind)}</td>
+      <td>${formatNumber(hour.gust)}</td>
+      <td>${formatNumber(hour.clouds)}</td>
+      <td>${formatNumber(hour.precipitation, 1)} / ${formatNumber(hour.probability)}%</td>
+    </tr>`;
+  }).join('');
+  hourlyDialog.showModal();
+  const scroll = hourlyDialog.querySelector('.hourly-scroll');
+  const firstDaylight = day.hours.findIndex(hour => hour.daylight === 1);
+  scroll.scrollTop = firstDaylight > 0
+    ? hourlyDialog.querySelector('tbody').rows[firstDaylight].offsetTop - hourlyDialog.querySelector('thead').offsetHeight
+    : 0;
+}
+
 const forecastRows = [
-  ['Cielo', '', day => {
-    const [icon, description] = weather(day.code);
-    return `<span class="weather-icon" role="img" aria-label="${description}" title="${description}">${icon}</span>`;
-  }],
+  ['Cielo', '', day => weatherIcon(day.code)],
   ['Máx. / mín.', '°C', day => `<strong>${formatNumber(day.max)}</strong> / <span class="low">${formatNumber(day.min)}</span>`],
-  ['Viento', 'km/h', day => `${direction(day.direction)} · ${formatNumber(day.wind)}`],
+  ['Viento', 'km/h', day => windValue(day.direction, day.wind)],
   ['Rachas', 'km/h', day => formatNumber(day.gust)],
   ['Humedad', '% medio', day => formatNumber(day.humidity)],
   ['Nubosidad', '% medio', day => formatNumber(day.clouds)],
@@ -54,7 +93,9 @@ function displayForecast(panel) {
   const { section, days } = panel;
   section.querySelector('thead').innerHTML = `<tr><th scope="col">Día</th>${
     days.map((day, index) => `<th scope="col"${index === 0 ? ' class="today"' : ''}>
-      <time datetime="${day.date}">${labelDate(day.date)}</time></th>`).join('')
+      <button type="button" class="day-button" data-day="${index}" aria-haspopup="dialog"
+      aria-label="${labelDate(day.date)}, previsión por horas">
+      <time datetime="${day.date}">${labelDate(day.date)}</time></button></th>`).join('')
   }</tr>`;
   section.querySelector('tbody').innerHTML = forecastRows.map(([label, unit, render]) =>
     `<tr><th scope="row">${label}${unit ? ` <small>${unit}</small>` : ''}</th>${
