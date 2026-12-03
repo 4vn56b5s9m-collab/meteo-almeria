@@ -64,8 +64,8 @@ aside .alert-note:last-child { margin-top: 12px; }
 .farm { --farm-ink: #12485a; --farm-tint: #e2eff3; --today-tint: #d3e8ef; }
 .farm[data-farm="nijar"] { --farm-ink: #405422; --farm-tint: #eaf0dd; --today-tint: #deebc8; }
 .farm-header { background: var(--farm-ink); padding: 7px 12px; }
-.farm-header p, .farm-header time { color: #fff; }
-.farm-header h2 { font-size: 1.05rem; line-height: 1.2; }
+.farm-header p, .farm-header time { color: #fff; font-size: .9375rem; }
+.farm-header h2 { font-size: 1.25rem; line-height: 1.2; }
 table { min-width: 565px; table-layout: fixed; }
 th, td { padding: 3px 4px; line-height: 1.15; }
 thead { background: var(--farm-tint); color: var(--farm-ink); }
@@ -91,7 +91,7 @@ aside { padding: 10px; }
 #toggle {
   background: transparent;
   border-color: #b6d3db;
-  font-size: .82rem;
+  font-size: .9375rem;
 }
 #refresh {
   position: fixed;
@@ -104,13 +104,15 @@ aside { padding: 10px; }
 footer { padding-bottom: 65px; }
 
 /* Readable weekly values and hourly detail */
-.farm td, .farm tbody th { padding-block: 4px; font-size: .96rem; }
+.farm td, .farm tbody th { padding-block: 4px; font-size: 1.125rem; }
+.farm th:first-child { width: 136px; }
+.farm tbody th small { display: block; font-size: .8rem; }
 .weather-icon { font-size: 1.65rem; }
 .wind-value { display: inline-flex; gap: .28rem; align-items: center; }
 .wind-arrow { display: inline-block; font-size: 1.6rem; font-weight: 800; line-height: .8; }
 .day-button {
   background: transparent; color: inherit; border: 0; border-radius: 4px;
-  min-height: 36px; width: 100%; padding: 3px 1px; font-weight: 700;
+  min-height: 36px; width: 100%; padding: 3px 1px; font-size: 1.0625rem; font-weight: 700;
   text-decoration: underline; text-underline-offset: .18em;
 }
 .day-button:focus-visible { outline-offset: -2px; }
@@ -127,9 +129,10 @@ footer { padding-bottom: 65px; }
 }
 #hourly[data-farm="nijar"] .hourly-header { background: #405422; }
 .hourly-scroll { position: relative; overflow: auto; }
-.hourly-scroll table { min-width: 555px; font-size: .97rem; }
+.hourly-scroll table { min-width: 555px; font-size: 1.125rem; }
+.hourly-scroll th small { font-size: .8rem; }
 .hourly-scroll th:first-child { width: 65px; }
 .hourly-scroll th, .hourly-scroll td { padding-block: 8px; }
 .hourly-scroll thead { position: sticky; top: 0; z-index: 1; }
 .sunny-hour { background: #fff0be; font-weight: 700; }
-.hourly-note { padding: 9px 14px; font-size: .82rem; color: #40596e; }
+.hourly-note { padding: 9px 14px; font-size: .9375rem; color: #40596e; }
