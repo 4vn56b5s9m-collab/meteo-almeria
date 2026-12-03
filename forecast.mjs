@@ -18,7 +18,7 @@ export async function fetchForecast(farm) {
     forecast_days: '7', timezone: 'Europe/Madrid', wind_speed_unit: 'kmh',
   });
   const result = await fetch('https://api.open-meteo.com/v1/forecast?' + params, {
-    signal: AbortSignal.timeout(12000), cache: 'no-store',
+    signal: AbortSignal.timeout(20000), cache: 'no-store',
   });
   if (!result.ok) throw new Error('Open-Meteo HTTP ' + result.status);
   return parseForecast(await result.json());

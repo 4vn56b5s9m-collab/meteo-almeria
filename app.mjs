@@ -1,4 +1,4 @@
-import { farms, fetchForecast, dayAlerts, direction, weather, formatNumber, thresholds } from './forecast.mjs';
+import { farms, fetchForecast, dayAlerts, direction, weather, formatNumber, thresholds } from './forecast.mjs?v=launcher-1';
 
 const refresh = document.querySelector('#refresh');
 const toggle = document.createElement('button');
@@ -12,7 +12,7 @@ const alertList = document.querySelector('#alert-list');
 const farmList = document.querySelector('#farms');
 const status = document.querySelector('#status');
 const dateFormat = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-const timeFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Madrid' });
+const timeFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'Europe/Madrid' });
 const labelDate = date => dateFormat.format(new Date(date + 'T12:00:00Z'));
 
 const panels = farms.map(farm => {
@@ -84,7 +84,9 @@ function displayAlerts() {
 }
 
 async function update() {
+  if (refresh.disabled) return;
   refresh.disabled = true;
+  refresh.textContent = 'Actualizando…';
   farmList.setAttribute('aria-busy', 'true');
   status.textContent = 'Consultando previsión…';
   await Promise.all(panels.map(async panel => {
@@ -105,6 +107,7 @@ async function update() {
   displayAlerts();
   status.textContent = panels.some(panel => panel.failed) ? 'Actualización incompleta' : 'Previsión diaria · hora peninsular';
   farmList.setAttribute('aria-busy', 'false');
+  refresh.textContent = 'Actualizar';
   refresh.disabled = false;
 }
 
@@ -117,5 +120,6 @@ refresh.addEventListener('click', update);
 update();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Modo instalable', error));
+  navigator.serviceWorker.getRegistration().then(registration => registration?.update())
+    .catch(error => console.warn('Limpieza de la versión anterior', error));
 }
