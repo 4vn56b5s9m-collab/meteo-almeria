@@ -5,17 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102a43">
 <title>Meteo Almería</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="stylesheet" href="./styles.css">
 <script type="module" src="./app.mjs"></script>
 </head>
 <body>
-<header class="masthead">
-  <h1>Meteo Almería</h1>
-  <div class="actions">
-    <button id="refresh" type="button">Actualizar</button>
-    <button id="toggle" type="button" aria-controls="alerts" aria-expanded="true">Ocultar avisos</button>
-  </div>
-</header>
 <main class="layout">
   <div id="farms" class="farms" aria-busy="true"></div>
   <aside id="alerts" aria-labelledby="alerts-title">
@@ -23,6 +19,7 @@
     <div id="alert-list" aria-live="polite">Consultando previsión…</div>
   </aside>
 </main>
+<button id="refresh" type="button">Actualizar</button>
 <footer><span id="status" role="status">Consultando previsión…</span><a href="https://open-meteo.com/">Datos meteorológicos de Open-Meteo</a></footer>
 <noscript>Activa JavaScript para consultar la previsión.</noscript>
 </body>

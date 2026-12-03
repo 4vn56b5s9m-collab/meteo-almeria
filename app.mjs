@@ -1,7 +1,12 @@
 import { farms, fetchForecast, dayAlerts, direction, weather, formatNumber, thresholds } from './forecast.mjs';
 
 const refresh = document.querySelector('#refresh');
-const toggle = document.querySelector('#toggle');
+const toggle = document.createElement('button');
+toggle.type = 'button';
+toggle.id = 'toggle';
+toggle.textContent = 'Ocultar avisos';
+toggle.setAttribute('aria-controls', 'alerts');
+toggle.setAttribute('aria-expanded', 'true');
 const alerts = document.querySelector('#alerts');
 const alertList = document.querySelector('#alert-list');
 const farmList = document.querySelector('#farms');
@@ -13,42 +18,51 @@ const labelDate = date => dateFormat.format(new Date(date + 'T12:00:00Z'));
 const panels = farms.map(farm => {
   const section = document.createElement('section');
   section.className = 'farm';
+  section.dataset.farm = farm.id;
   section.setAttribute('aria-labelledby', farm.id);
   section.innerHTML = `
     <header class="farm-header">
       <div><h2 id="${farm.id}">${farm.name}</h2><p>${farm.location}</p></div>
-      <p>Última actualización · <time>—</time></p>
+      <div class="farm-header-actions"><p>Última actualización · <time>—</time></p></div>
     </header>
     <p class="farm-status" role="status">Consultando previsión…</p>
     <div class="table-scroll" role="region" aria-label="Previsión de ${farm.name}" tabindex="0" hidden>
       <table aria-label="Previsión a siete días">
-        <thead><tr>
-          <th scope="col">Día</th><th scope="col">Cielo</th><th scope="col">Máx./mín.<small>°C</small></th>
-          <th scope="col" title="Dirección dominante, velocidad máxima y racha máxima">Viento<small>Dir. · km/h</small></th>
-          <th scope="col">Humedad<small>% medio</small></th><th scope="col">Nubosidad<small>% medio</small></th>
-          <th scope="col">Lluvia<small>mm</small></th><th scope="col" title="Probabilidad máxima horaria de precipitación">Prob.<small>% máx.</small></th>
-        </tr></thead><tbody></tbody>
+        <thead></thead><tbody></tbody>
       </table>
     </div>`;
+  if (farm.id === 'mateo') section.querySelector('.farm-header-actions').append(toggle);
   farmList.append(section);
   return { farm, section, days: null, failed: false };
 });
 
+const forecastRows = [
+  ['Cielo', '', day => {
+    const [icon, description] = weather(day.code);
+    return `<span class="weather-icon" role="img" aria-label="${description}" title="${description}">${icon}</span>`;
+  }],
+  ['Máx. / mín.', '°C', day => `<strong>${formatNumber(day.max)}</strong> / <span class="low">${formatNumber(day.min)}</span>`],
+  ['Viento', 'km/h', day => `${direction(day.direction)} · ${formatNumber(day.wind)}`],
+  ['Rachas', 'km/h', day => formatNumber(day.gust)],
+  ['Humedad', '% medio', day => formatNumber(day.humidity)],
+  ['Nubosidad', '% medio', day => formatNumber(day.clouds)],
+  ['Lluvia', 'mm', day => formatNumber(day.rain, 1)],
+  ['Prob. precip.', '% máx.', day => formatNumber(day.probability)],
+];
+
 function displayForecast(panel) {
   const { section, days } = panel;
-  section.querySelector('tbody').innerHTML = days.map(day => {
-    const [icon, description] = weather(day.code);
-    return `<tr>
-      <th scope="row">${labelDate(day.date)}</th>
-      <td><span class="weather-icon" role="img" aria-label="${description}" title="${description}">${icon}</span></td>
-      <td><strong>${formatNumber(day.max)}</strong> / <span class="low">${formatNumber(day.min)}</span></td>
-      <td title="Dirección · velocidad máxima / racha máxima">${direction(day.direction)} · ${formatNumber(day.wind)} / <strong>${formatNumber(day.gust)}</strong></td>
-      <td>${formatNumber(day.humidity)}</td><td>${formatNumber(day.clouds)}</td>
-      <td>${formatNumber(day.rain, 1)}</td><td>${formatNumber(day.probability)}</td>
-    </tr>`;
-  }).join('');
+  section.querySelector('thead').innerHTML = `<tr><th scope="col">Día</th>${
+    days.map((day, index) => `<th scope="col"${index === 0 ? ' class="today"' : ''}>
+      <time datetime="${day.date}">${labelDate(day.date)}</time></th>`).join('')
+  }</tr>`;
+  section.querySelector('tbody').innerHTML = forecastRows.map(([label, unit, render]) =>
+    `<tr><th scope="row">${label}${unit ? ` <small>${unit}</small>` : ''}</th>${
+      days.map((day, index) => `<td${index === 0 ? ' class="today"' : ''}>${render(day)}</td>`).join('')
+    }</tr>`
+  ).join('');
   section.querySelector('.table-scroll').hidden = false;
-  const time = section.querySelector('time');
+  const time = section.querySelector('.farm-header time');
   const now = new Date();
   time.dateTime = now.toISOString();
   time.textContent = timeFormat.format(now);
@@ -101,3 +115,7 @@ toggle.addEventListener('click', () => {
 });
 refresh.addEventListener('click', update);
 update();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Modo instalable', error));
+}
